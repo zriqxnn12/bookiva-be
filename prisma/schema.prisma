@@ -1,0 +1,138 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum BookingStatus {
+  WAITING_PAYMENT
+  PENDING
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  UNPAID
+  PAID
+  EXPIRED
+  FAILED
+}
+
+model User {
+  id String @id @default(uuid())
+  name String
+  email String @unique
+  password String?
+  googleId String? @unique
+  avatar String?
+  role Role @default(USER)
+  phone String?
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+  bookings Booking[]
+
+  @@map("users")
+}
+
+model Category {
+  id String @id @default(uuid())
+  name String @unique
+  icon String?
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+  service Service[]
+
+  @@map("categories")
+}
+
+model Service {
+  id String @id @default(uuid())
+  category_id String
+  name String
+  description String @db.Text
+  price Decimal @db.Decimal(10, 2)
+  duration Int
+  location String
+  images String
+  rating Decimal? @db.Decimal(3, 2)
+  totalReviews Int @default(0)
+  isActive Boolean @default(true)
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+  bookings Booking[]
+  time_slots TimeSlot[]
+
+  categories Category @relation(fields: [category_id], references: [id])
+  @@map("services")
+}
+
+model TimeSlot {
+  id String @id @default(uuid())
+  service_id String
+  day_of_week Int
+  start_time String
+  end_time String
+  max_booking Int @default(10)
+  isActive Boolean @default(true)
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+  bookings Booking[]
+
+  services Service @relation(fields: [service_id], references: [id], onDelete: Cascade)
+
+  @@map("time_slots")
+}
+
+model Booking {
+  id String @id @default(uuid())
+  user_id String
+  service_id String
+  slot_id String
+  booking_date DateTime
+  booking_status BookingStatus @default(WAITING_PAYMENT)
+  note String?
+  total_amount Decimal @db.Decimal(10, 2)
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+  payment Payment?
+
+  user User @relation(fields: [user_id], references: [id])
+  service Service @relation(fields: [service_id], references: [id])
+  time_slot TimeSlot @relation(fields: [slot_id], references: [id])
+
+  @@map("bookings")
+}
+
+model Payment {
+  id String @id @default(uuid())
+  booking_id String @unique
+  xendit_invoice_id String? @unique
+  xendit_payment_url String?
+  amount Decimal @db.Decimal(10, 2)
+  status PaymentStatus @default(UNPAID)
+  payment_method String?
+  paid_at DateTime?
+  expires_at DateTime?
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  booking Booking @relation(fields: [booking_id], references: [id])
+
+  @@map("payments")
+}
+
