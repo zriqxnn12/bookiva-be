@@ -17,11 +17,7 @@ export const register = async (req, res) => {
       token: token,
     });
   } catch (error) {
-    console.log(error);
-    throw {
-      status: 500,
-      message: error,
-    };
+    throw error;
   }
 };
 
@@ -32,10 +28,6 @@ export const login = async (req, res) => {
     const result = await loginUser(email, password);
     return successResponse(res, 200, "login success", result);
   } catch (error) {
-    console.log(error);
-    throw {
-      status: 500,
-      message: error,
-    };
+    throw error;
   }
 };
