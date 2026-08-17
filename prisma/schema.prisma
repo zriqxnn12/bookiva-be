@@ -43,7 +43,7 @@ model User {
   role Role @default(USER)
   phone String?
   created_at DateTime @default(now())
-  updated_at DateTime @updatedAt
+  updated_at DateTime @default(now()) @updatedAt
   bookings Booking[]
 
   @@map("users")
@@ -54,7 +54,7 @@ model Category {
   name String @unique
   icon String?
   created_at DateTime @default(now())
-  updated_at DateTime @updatedAt
+  updated_at DateTime @default(now()) @updatedAt
   service Service[]
 
   @@map("categories")
@@ -68,16 +68,16 @@ model Service {
   price Decimal @db.Decimal(10, 2)
   duration Int
   location String
-  images String
+  images String?
   rating Decimal? @db.Decimal(3, 2)
   totalReviews Int @default(0)
   isActive Boolean @default(true)
   created_at DateTime @default(now())
-  updated_at DateTime @updatedAt
+  updated_at DateTime @default(now()) @updatedAt
   bookings Booking[]
   time_slots TimeSlot[]
 
-  categories Category @relation(fields: [category_id], references: [id])
+  category Category @relation(fields: [category_id], references: [id])
   @@map("services")
 }
 
@@ -90,7 +90,7 @@ model TimeSlot {
   max_booking Int @default(10)
   isActive Boolean @default(true)
   created_at DateTime @default(now())
-  updated_at DateTime @updatedAt
+  updated_at DateTime @default(now()) @updatedAt
   bookings Booking[]
 
   services Service @relation(fields: [service_id], references: [id], onDelete: Cascade)
@@ -108,7 +108,7 @@ model Booking {
   note String?
   total_amount Decimal @db.Decimal(10, 2)
   created_at DateTime @default(now())
-  updated_at DateTime @updatedAt
+  updated_at DateTime @default(now()) @updatedAt
   payment Payment?
 
   user User @relation(fields: [user_id], references: [id])
@@ -129,7 +129,7 @@ model Payment {
   paid_at DateTime?
   expires_at DateTime?
   created_at DateTime @default(now())
-  updated_at DateTime @updatedAt
+  updated_at DateTime @default(now()) @updatedAt
 
   booking Booking @relation(fields: [booking_id], references: [id])
 

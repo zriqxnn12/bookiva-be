@@ -1,5 +1,6 @@
 import express from "express";
 import authRoutes from "./src/routes/auth.route.js";
+import serviceRoutes from "./src/routes/service.route.js";
 import errorHandler from "./src/middlewares/error.handler.js";
 import dotenv from "dotenv";
 import cors from "cors";
@@ -14,6 +15,7 @@ app.use(cors());
 
 // Routes
 app.use("/api/auth", authRoutes);
+app.use("/api/services", serviceRoutes);
 
 app.use(errorHandler);
 
