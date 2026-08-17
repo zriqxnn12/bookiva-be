@@ -31,6 +31,7 @@ export const registerUser = async (user) => {
       name: true,
       phone: true,
       role: true,
+      avatar: true,
     },
   });
 
