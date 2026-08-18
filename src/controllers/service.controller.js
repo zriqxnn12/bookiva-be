@@ -15,7 +15,7 @@ export const getAllServices = async (req, res) => {
       ];
     }
     if (categoryId) {
-      where.categoryId = categoryId;
+      where.category_id = categoryId;
     }
 
     const paginationObject = {
