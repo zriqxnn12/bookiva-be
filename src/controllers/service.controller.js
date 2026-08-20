@@ -1,5 +1,9 @@
 import { successResponse } from "../helper/response.js";
-import { getService, getServices } from "../services/service.service.js";
+import {
+  getService,
+  getServices,
+  getSlots,
+} from "../services/service.service.js";
 
 export const getAllServices = async (req, res) => {
   try {
@@ -39,6 +43,23 @@ export const getServiceById = async (req, res) => {
 
     return successResponse(res, 200, "Success", result);
   } catch (error) {
+    throw error;
+  }
+};
+
+export const getServiceSlots = async (req, res) => {
+  try {
+    const { date } = req.query;
+    const { id } = req.params;
+
+    const targetDate = new Date(date);
+    const dayOfWeek = targetDate.getDay();
+
+    const result = await getSlots(id, date, dayOfWeek);
+
+    return successResponse(res, 200, "Success", result);
+  } catch (error) {
+    // console.log(error);
     throw error;
   }
 };
