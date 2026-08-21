@@ -20,3 +20,38 @@ export const getExistingBookings = async (serviceId, startDate, endDate) => {
     };
   }
 };
+
+export const addBooking = async (booking, userId) => {
+  try {
+    const service = await prisma.service.findUnique({
+      where: { id: booking?.service_id },
+    });
+
+    const newBooking = await prisma.booking.create({
+      data: {
+        user_id: userId,
+        service_id: booking?.service_id,
+        slot_id: booking?.slot_id,
+        booking_date: new Date(booking?.booking_date),
+        note: booking?.note,
+        total_amount: service?.price,
+        booking_status: "WAITING_PAYMENT",
+      },
+      include: {
+        service: {
+          include: {
+            category: true,
+          },
+        },
+        time_slot: true,
+      },
+    });
+
+    return newBooking;
+  } catch (error) {
+    throw {
+      status: 500,
+      message: error,
+    };
+  }
+};
