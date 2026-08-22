@@ -20,7 +20,7 @@ export const authenticate = async (req, res, next) => {
     // console.log("decoded:", decoded);
 
     const user = await prisma.user.findUnique({
-      where: { id: decoded.user_id },
+      where: { id: decoded.userId },
       select: {
         id: true,
         email: true,
