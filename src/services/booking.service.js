@@ -53,6 +53,35 @@ export const getBooking = async (id, userId) => {
   }
 };
 
+export const cancelBooking = async (id, userId) => {
+  try {
+    const booking = await prisma.booking.findFirst({
+      where: { id: id, user_id: userId },
+    });
+
+    if (["COMPLETED", "CANCELLED"].includes(booking.booking_status)) {
+      throw {
+        status: 400,
+        message: "Cannot cancel this booking",
+      };
+    }
+
+    const updated = await prisma.booking.update({
+      where: { id: id },
+      data: {
+        booking_status: "CANCELLED",
+      },
+    });
+
+    return updated;
+  } catch (error) {
+    throw {
+      status: 500,
+      message: error,
+    };
+  }
+};
+
 export const addBooking = async (booking, userId) => {
   try {
     const service = await prisma.service.findUnique({

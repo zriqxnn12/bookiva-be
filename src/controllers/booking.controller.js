@@ -1,5 +1,9 @@
 import { successResponse } from "../helper/response.js";
-import { addBooking, getBooking } from "../services/booking.service.js";
+import {
+  addBooking,
+  cancelBooking,
+  getBooking,
+} from "../services/booking.service.js";
 
 export const getBookingById = async (req, res) => {
   try {
@@ -27,6 +31,18 @@ export const createBooking = async (req, res) => {
       },
       req.user.id,
     );
+
+    return successResponse(res, 200, "Success", result);
+  } catch (error) {
+    console.log(error);
+    throw error;
+  }
+};
+
+export const cancelBookingById = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const result = await cancelBooking(id, req.user.id);
 
     return successResponse(res, 200, "Success", result);
   } catch (error) {
