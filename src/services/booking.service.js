@@ -27,8 +27,8 @@ export const getBookings = async (userId, paginationObject) => {
       user_id: userId,
     };
 
-    if (paginationObject.status) {
-      where.status = paginationObject.status;
+    if (paginationObject.booking_status) {
+      where.booking_status = paginationObject.booking_status;
     }
 
     const bookings = await prisma.booking.findMany({

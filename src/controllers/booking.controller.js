@@ -24,11 +24,11 @@ export const getAllBookings = async (req, res) => {
   try {
     const userId = req.user.id;
 
-    const { status, page = 1, limit = 10 } = req.query;
+    const { booking_status, page = 1, limit = 10 } = req.query;
     const skip = (parseInt(page) - 1) * parseInt(limit);
 
     const paginationObject = {
-      status: status,
+      booking_status: booking_status,
       page: page,
       limit: limit,
       skip: skip,
