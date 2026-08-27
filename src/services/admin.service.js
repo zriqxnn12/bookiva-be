@@ -38,3 +38,35 @@ export const adminDashboard = async () => {
     };
   }
 };
+
+export const getAllAdminBookings = async () => {
+  try {
+    const bookings = await prisma.booking.findMany({
+      include: {
+        user: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+          },
+        },
+        service: {
+          include: {
+            category: true,
+          },
+        },
+        payment: true,
+      },
+      orderBy: {
+        created_at: "desc",
+      },
+    });
+
+    return bookings;
+  } catch (error) {
+    throw {
+      status: 500,
+      message: error,
+    };
+  }
+};

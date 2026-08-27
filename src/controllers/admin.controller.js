@@ -1,5 +1,8 @@
 import { successResponse } from "../helper/response.js";
-import { adminDashboard } from "../services/admin.service.js";
+import {
+  adminDashboard,
+  getAllAdminBookings,
+} from "../services/admin.service.js";
 
 export const getDashboardStats = async (req, res) => {
   try {
@@ -12,8 +15,19 @@ export const getDashboardStats = async (req, res) => {
         totalPending: adminDashboardstats.totalPending,
         totalUsers: adminDashboardstats.totalUsers,
       },
-      recentBooking: adminDashboardstats.recentBooking,
+      recentBookings: adminDashboardstats.recentBooking,
     };
+
+    return successResponse(res, 200, "Success", result);
+  } catch (error) {
+    console.log(error);
+    throw error;
+  }
+};
+
+export const getAdminBookings = async (req, res) => {
+  try {
+    const result = await getAllAdminBookings();
 
     return successResponse(res, 200, "Success", result);
   } catch (error) {
