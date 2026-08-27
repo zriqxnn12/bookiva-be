@@ -57,5 +57,6 @@ export const authorize = (...roles) => {
         message: "Forbidden",
       });
     }
+    next();
   };
 };

@@ -4,6 +4,7 @@ import serviceRoutes from "./src/routes/service.route.js";
 import categoryRoutes from "./src/routes/category.route.js";
 import bookingRoutes from "./src/routes/booking.route.js";
 import paymentRoutes from "./src/routes/payment.route.js";
+import adminRoutes from "./src/routes/admin.route.js";
 import errorHandler from "./src/middlewares/error.handler.js";
 import dotenv from "dotenv";
 import cors from "cors";
@@ -22,6 +23,7 @@ app.use("/api/services", serviceRoutes);
 app.use("/api/categories", categoryRoutes);
 app.use("/api/bookings", bookingRoutes);
 app.use("/api/payments", paymentRoutes);
+app.use("/api/admin", adminRoutes);
 
 app.use(errorHandler);
 
