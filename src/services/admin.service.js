@@ -39,9 +39,23 @@ export const adminDashboard = async () => {
   }
 };
 
-export const getAllAdminBookings = async () => {
+export const getAllAdminBookings = async (paginationObject) => {
   try {
+    // for pagination required
+    const where = {};
+    if (paginationObject.booking_status) {
+      where.booking_status = paginationObject.booking_status;
+    }
+    if (paginationObject.search) {
+      where.OR = [
+        { user: { name: { contains: paginationObject.search } } },
+        { user: { email: { contains: paginationObject.search } } },
+        { service: { name: { contains: paginationObject.search } } },
+      ];
+    }
+
     const bookings = await prisma.booking.findMany({
+      where,
       include: {
         user: {
           select: {
@@ -57,12 +71,39 @@ export const getAllAdminBookings = async () => {
         },
         payment: true,
       },
+      skip: paginationObject.skip,
+      take: parseInt(paginationObject.limit),
       orderBy: {
         created_at: "desc",
       },
     });
 
-    return bookings;
+    const count = await prisma.booking.count({ where });
+
+    return {
+      bookings,
+      pagination: {
+        ...paginationObject,
+        total: count,
+        totalPage: Math.ceil(count / parseInt(paginationObject.limit)),
+      },
+    };
+  } catch (error) {
+    throw {
+      status: 500,
+      message: error,
+    };
+  }
+};
+
+export const patchBookingStatus = async (id, status) => {
+  try {
+    const booking = await prisma.booking.update({
+      where: { id: id },
+      data: { booking_status: status },
+    });
+
+    return booking;
   } catch (error) {
     throw {
       status: 500,

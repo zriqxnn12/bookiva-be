@@ -2,6 +2,7 @@ import { successResponse } from "../helper/response.js";
 import {
   adminDashboard,
   getAllAdminBookings,
+  patchBookingStatus,
 } from "../services/admin.service.js";
 
 export const getDashboardStats = async (req, res) => {
@@ -27,7 +28,40 @@ export const getDashboardStats = async (req, res) => {
 
 export const getAdminBookings = async (req, res) => {
   try {
-    const result = await getAllAdminBookings();
+    const { booking_status, search, page = 1, limit = 10 } = req.query;
+    const skip = (parseInt(page) - 1) * parseInt(limit);
+
+    const paginationObject = {
+      booking_status: booking_status,
+      search: search,
+      page: page,
+      limit: limit,
+      skip: skip,
+    };
+
+    const result = await getAllAdminBookings(paginationObject);
+
+    return successResponse(res, 200, "Success", result);
+  } catch (error) {
+    console.log(error);
+    throw error;
+  }
+};
+
+export const updateBookingStatus = async (req, res) => {
+  try {
+    const { booking_status } = req.body;
+    const { id } = req.params;
+
+    const validStatuses = ["PENDING", "CONFIRMED", "COMPLETED", "CANCELLED"];
+    if (!validStatuses.includes(booking_status)) {
+      throw {
+        status: 400,
+        message: "Invalid status!",
+      };
+    }
+
+    const result = await patchBookingStatus(id, booking_status);
 
     return successResponse(res, 200, "Success", result);
   } catch (error) {
