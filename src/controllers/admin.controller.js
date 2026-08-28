@@ -2,6 +2,8 @@ import { successResponse } from "../helper/response.js";
 import {
   adminDashboard,
   getAllAdminBookings,
+  getAllAdminServices,
+  getUsers,
   patchBookingStatus,
 } from "../services/admin.service.js";
 
@@ -28,11 +30,11 @@ export const getDashboardStats = async (req, res) => {
 
 export const getAdminBookings = async (req, res) => {
   try {
-    const { booking_status, search, page = 1, limit = 10 } = req.query;
+    const { bookingStatus, search, page = 1, limit = 10 } = req.query;
     const skip = (parseInt(page) - 1) * parseInt(limit);
 
     const paginationObject = {
-      booking_status: booking_status,
+      bookingStatus: bookingStatus,
       search: search,
       page: page,
       limit: limit,
@@ -62,6 +64,39 @@ export const updateBookingStatus = async (req, res) => {
     }
 
     const result = await patchBookingStatus(id, booking_status);
+
+    return successResponse(res, 200, "Success", result);
+  } catch (error) {
+    console.log(error);
+    throw error;
+  }
+};
+
+export const getAdminServices = async (req, res) => {
+  try {
+    const { categoryId, search, page = 1, limit = 10 } = req.query;
+    const skip = (parseInt(page) - 1) * parseInt(limit);
+
+    const paginationObject = {
+      categoryId: categoryId,
+      search: search,
+      page: page,
+      limit: limit,
+      skip: skip,
+    };
+
+    const result = await getAllAdminServices(paginationObject);
+
+    return successResponse(res, 200, "Success", result);
+  } catch (error) {
+    console.log(error);
+    throw error;
+  }
+};
+
+export const getAdminUsers = async (req, res) => {
+  try {
+    const result = await getUsers();
 
     return successResponse(res, 200, "Success", result);
   } catch (error) {

@@ -43,8 +43,8 @@ export const getAllAdminBookings = async (paginationObject) => {
   try {
     // for pagination required
     const where = {};
-    if (paginationObject.booking_status) {
-      where.booking_status = paginationObject.booking_status;
+    if (paginationObject.bookingStatus) {
+      where.booking_status = paginationObject.bookingStatus;
     }
     if (paginationObject.search) {
       where.OR = [
@@ -55,7 +55,7 @@ export const getAllAdminBookings = async (paginationObject) => {
     }
 
     const bookings = await prisma.booking.findMany({
-      where,
+      where: where,
       include: {
         user: {
           select: {
@@ -69,6 +69,7 @@ export const getAllAdminBookings = async (paginationObject) => {
             category: true,
           },
         },
+        time_slot: true,
         payment: true,
       },
       skip: paginationObject.skip,
@@ -78,7 +79,7 @@ export const getAllAdminBookings = async (paginationObject) => {
       },
     });
 
-    const count = await prisma.booking.count({ where });
+    const count = await prisma.booking.count({ where: where });
 
     return {
       bookings,
@@ -104,6 +105,61 @@ export const patchBookingStatus = async (id, status) => {
     });
 
     return booking;
+  } catch (error) {
+    throw {
+      status: 500,
+      message: error,
+    };
+  }
+};
+
+export const getAllAdminServices = async (paginationObject) => {
+  try {
+    const where = {};
+    if (paginationObject.categoryId) {
+      where.category_id = paginationObject.categoryId;
+    }
+    if (paginationObject.search) {
+      where.OR = [
+        { name: { contains: paginationObject.search } },
+        { category: { name: { contains: paginationObject.search } } },
+      ];
+    }
+    const services = await prisma.service.findMany({
+      where: where,
+      include: {
+        category: true,
+      },
+      skip: paginationObject.skip,
+      take: parseInt(paginationObject.limit),
+      orderBy: {
+        created_at: "desc",
+      },
+    });
+
+    const count = await prisma.service.count({ where: where });
+
+    return {
+      services,
+      pagination: {
+        ...paginationObject,
+        total: count,
+        totalPage: Math.ceil(count / parseInt(paginationObject.limit)),
+      },
+    };
+  } catch (error) {
+    throw {
+      status: 500,
+      message: error,
+    };
+  }
+};
+
+export const getUsers = async () => {
+  try {
+    const users = await prisma.user.findFirst();
+
+    return users;
   } catch (error) {
     throw {
       status: 500,
