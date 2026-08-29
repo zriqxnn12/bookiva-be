@@ -1,10 +1,12 @@
 import express from "express";
 import {
+  createService,
+  deleteService,
   getAdminBookings,
-  getAdminServices,
   getAdminUsers,
   getDashboardStats,
   updateBookingStatus,
+  updateService,
 } from "../controllers/admin.controller.js";
 import { authenticate, authorize } from "../middlewares/auth.middleware.js";
 
@@ -14,7 +16,9 @@ router.use(authenticate, authorize("ADMIN"));
 router.get("/dashboard", getDashboardStats);
 router.get("/bookings", getAdminBookings);
 router.patch("/bookings/:id/status", updateBookingStatus);
-router.get("/services", getAdminServices);
+router.post("/services", createService);
+router.put("/services/:id", updateService);
+router.delete("/services/:id", deleteService);
 router.get("/users", getAdminUsers);
 
 export default router;

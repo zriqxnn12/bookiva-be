@@ -1,10 +1,12 @@
 import { successResponse } from "../helper/response.js";
 import {
+  addService,
   adminDashboard,
+  editService,
   getAllAdminBookings,
-  getAllAdminServices,
   getUsers,
   patchBookingStatus,
+  removeService,
 } from "../services/admin.service.js";
 
 export const getDashboardStats = async (req, res) => {
@@ -72,21 +74,76 @@ export const updateBookingStatus = async (req, res) => {
   }
 };
 
-export const getAdminServices = async (req, res) => {
+export const createService = async (req, res) => {
   try {
-    const { categoryId, search, page = 1, limit = 10 } = req.query;
-    const skip = (parseInt(page) - 1) * parseInt(limit);
+    const {
+      name,
+      description,
+      price,
+      duration,
+      location,
+      category_id,
+      time_slots,
+    } = req.body;
 
-    const paginationObject = {
-      categoryId: categoryId,
-      search: search,
-      page: page,
-      limit: limit,
-      skip: skip,
+    const service = {
+      name,
+      description,
+      price,
+      duration,
+      location,
+      category_id,
+      time_slots,
     };
 
-    const result = await getAllAdminServices(paginationObject);
+    const result = await addService(service);
 
+    return successResponse(res, 200, "Success", result);
+  } catch (error) {
+    console.log(error);
+    throw error;
+  }
+};
+
+export const updateService = async (req, res) => {
+  try {
+    const {
+      name,
+      description,
+      price,
+      duration,
+      location,
+      category_id,
+      isActive,
+      time_slots,
+    } = req.body;
+
+    const { id } = req.params;
+
+    const service = {
+      ...(name && { name }),
+      ...(description && { description }),
+      ...(price && { price: parseFloat(price) }),
+      ...(duration && { duration: parseInt(duration) }),
+      ...(location !== undefined && { location }),
+      ...(category_id && { category_id }),
+      ...(isActive !== undefined && { isActive }),
+    };
+
+    const result = await editService(id, service, time_slots);
+
+    return successResponse(res, 200, "Success", result);
+  } catch (error) {
+    console.log(error);
+    throw error;
+  }
+};
+
+export const deleteService = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const result = await removeService(id);
     return successResponse(res, 200, "Success", result);
   } catch (error) {
     console.log(error);

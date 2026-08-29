@@ -113,40 +113,96 @@ export const patchBookingStatus = async (id, status) => {
   }
 };
 
-export const getAllAdminServices = async (paginationObject) => {
+export const addService = async (newData) => {
   try {
-    const where = {};
-    if (paginationObject.categoryId) {
-      where.category_id = paginationObject.categoryId;
+    const service = await prisma.service.create({
+      data: {
+        name: newData.name,
+        description: newData.description,
+        price: parseFloat(newData.price),
+        duration: parseInt(newData.duration),
+        location: newData.location,
+        category_id: newData.category_id,
+      },
+      include: { category: true },
+    });
+
+    if (newData.time_slots && newData.time_slots.length > 0) {
+      await prisma.timeSlot.createMany({
+        data: newData.time_slots.map((s) => ({ ...s, service_id: service.id })),
+      });
     }
-    if (paginationObject.search) {
-      where.OR = [
-        { name: { contains: paginationObject.search } },
-        { category: { name: { contains: paginationObject.search } } },
-      ];
-    }
-    const services = await prisma.service.findMany({
-      where: where,
+
+    const serviceWithSlots = await prisma.service.findUnique({
+      where: { id: service.id },
       include: {
         category: true,
-      },
-      skip: paginationObject.skip,
-      take: parseInt(paginationObject.limit),
-      orderBy: {
-        created_at: "desc",
+        time_slots: true,
       },
     });
 
-    const count = await prisma.service.count({ where: where });
-
-    return {
-      services,
-      pagination: {
-        ...paginationObject,
-        total: count,
-        totalPage: Math.ceil(count / parseInt(paginationObject.limit)),
-      },
+    return serviceWithSlots;
+  } catch (error) {
+    throw {
+      status: 500,
+      message: error,
     };
+  }
+};
+
+export const editService = async (serviceId, newData, slots) => {
+  try {
+    const service = await prisma.service.update({
+      where: { id: serviceId },
+      data: newData,
+      include: { category: true },
+    });
+
+    if (slots !== undefined) {
+      await prisma.timeSlot.deleteMany({
+        where: { service_id: service.id },
+      });
+
+      if (slots.length > 0) {
+        await prisma.timeSlot.createMany({
+          data: slots.map((s) => ({
+            service_id: s.service_id,
+            day_of_week: s.day_of_week,
+            start_time: s.start_time,
+            end_time: s.end_time,
+            max_booking: 10,
+          })),
+        });
+      }
+    }
+
+    const serviceWithSlots = await prisma.service.findUnique({
+      where: { id: service.id },
+      include: {
+        category: true,
+        time_slots: true,
+      },
+    });
+
+    return serviceWithSlots;
+  } catch (error) {
+    throw {
+      status: 500,
+      message: error,
+    };
+  }
+};
+
+export const removeService = async (id) => {
+  try {
+    const service = await prisma.service.update({
+      where: { id: id },
+      data: {
+        isActive: false,
+      },
+    });
+
+    return service;
   } catch (error) {
     throw {
       status: 500,
