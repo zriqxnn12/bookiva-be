@@ -8,6 +8,9 @@ export const getServices = async (where, paginationObject) => {
       include: { category: true, time_slots: true },
       skip: parseInt(paginationObject.skip),
       take: parseInt(paginationObject.limit),
+      orderBy: {
+        created_at: "desc",
+      },
     });
 
     const count = await prisma.service.count({ where: where });
