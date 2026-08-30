@@ -153,7 +153,17 @@ export const deleteService = async (req, res) => {
 
 export const getAdminUsers = async (req, res) => {
   try {
-    const result = await getUsers();
+    const { search, page = 1, limit = 10 } = req.query;
+    const skip = (parseInt(page) - 1) * parseInt(limit);
+
+    const paginationObject = {
+      search: search,
+      page: page,
+      limit: limit,
+      skip: skip,
+    };
+
+    const result = await getUsers(paginationObject);
 
     return successResponse(res, 200, "Success", result);
   } catch (error) {

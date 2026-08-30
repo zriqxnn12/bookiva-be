@@ -211,11 +211,39 @@ export const removeService = async (id) => {
   }
 };
 
-export const getUsers = async () => {
+export const getUsers = async (paginationObject) => {
   try {
-    const users = await prisma.user.findFirst();
+    const users = await prisma.user.findMany({
+      where: { role: "USER" },
+      select: {
+        name: true,
+        email: true,
+        phone: true,
+        avatar: true,
+        created_at: true,
+        _count: {
+          select: { bookings: true },
+        },
+      },
+      skip: paginationObject.skip,
+      take: parseInt(paginationObject.limit),
+      orderBy: {
+        created_at: "desc",
+      },
+    });
 
-    return users;
+    const total = await prisma.user.count({
+      where: { role: "USER" },
+    });
+
+    return {
+      users,
+      pagination: {
+        ...paginationObject,
+        total,
+        totalPage: Math.ceil(total / parseInt(paginationObject.limit)),
+      },
+    };
   } catch (error) {
     throw {
       status: 500,
