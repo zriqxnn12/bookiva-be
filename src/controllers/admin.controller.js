@@ -76,15 +76,8 @@ export const updateBookingStatus = async (req, res) => {
 
 export const createService = async (req, res) => {
   try {
-    const {
-      name,
-      description,
-      price,
-      duration,
-      location,
-      category_id,
-      time_slots,
-    } = req.body;
+    const { name, description, price, duration, location, category_id, slots } =
+      req.body;
 
     const service = {
       name,
@@ -93,7 +86,7 @@ export const createService = async (req, res) => {
       duration,
       location,
       category_id,
-      time_slots,
+      time_slots: slots,
     };
 
     const result = await addService(service);
@@ -115,7 +108,7 @@ export const updateService = async (req, res) => {
       location,
       category_id,
       isActive,
-      time_slots,
+      slots,
     } = req.body;
 
     const { id } = req.params;
@@ -130,7 +123,7 @@ export const updateService = async (req, res) => {
       ...(isActive !== undefined && { isActive }),
     };
 
-    const result = await editService(id, service, time_slots);
+    const result = await editService(id, service, slots);
 
     return successResponse(res, 200, "Success", result);
   } catch (error) {

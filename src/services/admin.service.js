@@ -166,7 +166,7 @@ export const editService = async (serviceId, newData, slots) => {
       if (slots.length > 0) {
         await prisma.timeSlot.createMany({
           data: slots.map((s) => ({
-            service_id: s.service_id,
+            service_id: service.id,
             day_of_week: s.day_of_week,
             start_time: s.start_time,
             end_time: s.end_time,
