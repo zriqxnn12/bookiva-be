@@ -218,6 +218,7 @@ export const getUsers = async (paginationObject) => {
       select: {
         name: true,
         email: true,
+        googleId: true,
         phone: true,
         avatar: true,
         created_at: true,
