@@ -8,6 +8,8 @@ import adminRoutes from "./src/routes/admin.route.js";
 import errorHandler from "./src/middlewares/error.handler.js";
 import dotenv from "dotenv";
 import cors from "cors";
+import "./src/config/passport.js";
+import passport from "passport";
 
 dotenv.config();
 
@@ -16,6 +18,7 @@ const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
 app.use(cors());
+app.use(passport.initialize());
 
 // Routes
 app.use("/api/auth", authRoutes);
