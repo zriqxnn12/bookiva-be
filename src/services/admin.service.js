@@ -113,6 +113,54 @@ export const patchBookingStatus = async (id, status) => {
   }
 };
 
+export const addCategory = async (newData) => {
+  try {
+    const category = await prisma.category.create({
+      data: {
+        name: newData.name,
+        icon: newData.icon,
+      },
+    });
+
+    return category;
+  } catch (error) {
+    throw {
+      status: 500,
+      message: error,
+    };
+  }
+};
+
+export const editCategory = async (id, newData) => {
+  try {
+    const category = await prisma.category.update({
+      where: { id: id },
+      data: newData,
+    });
+    return category;
+  } catch (error) {
+    throw {
+      status: 500,
+      message: error,
+    };
+  }
+};
+
+export const removeCategory = async (id) => {
+  try {
+    const category = await prisma.category.delete({
+      where: { id: id },
+    });
+
+    return category;
+  } catch (error) {
+    throw {
+      status: 500,
+      message: error,
+    };
+  }
+};
+
 export const addService = async (newData) => {
   try {
     const service = await prisma.service.create({

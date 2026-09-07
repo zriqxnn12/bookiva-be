@@ -1,11 +1,14 @@
 import { successResponse } from "../helper/response.js";
 import {
+  addCategory,
   addService,
   adminDashboard,
+  editCategory,
   editService,
   getAllAdminBookings,
   getUsers,
   patchBookingStatus,
+  removeCategory,
   removeService,
 } from "../services/admin.service.js";
 
@@ -66,6 +69,56 @@ export const updateBookingStatus = async (req, res) => {
     }
 
     const result = await patchBookingStatus(id, booking_status);
+
+    return successResponse(res, 200, "Success", result);
+  } catch (error) {
+    console.log(error);
+    throw error;
+  }
+};
+
+export const createCategory = async (req, res) => {
+  try {
+    const { name, icon } = req.body;
+
+    const category = {
+      name,
+      icon,
+    };
+
+    const result = await addCategory(category);
+
+    return successResponse(res, 200, "Success", result);
+  } catch (error) {
+    console.log(error);
+    throw error;
+  }
+};
+
+export const updateCategory = async (req, res) => {
+  try {
+    const { name, icon } = req.body;
+    const { id } = req.params;
+
+    const category = {
+      ...(name && { name }),
+      ...(icon && { icon }),
+    };
+
+    const result = await editCategory(id, category);
+
+    return successResponse(res, 200, "Success", result);
+  } catch (error) {
+    console.log(error);
+    throw error;
+  }
+};
+
+export const deleteCategory = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const result = await removeCategory(id);
 
     return successResponse(res, 200, "Success", result);
   } catch (error) {
